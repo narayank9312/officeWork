@@ -6,7 +6,7 @@ Builds the complete critical path as an evolvable React/Node foundation:
 
 - Five deterministic top-rated products on home, ranked by rating then review count.
 - Category pages with three ranked products and a separate non-overlapping remainder.
-- Backend case-insensitive search over title, description and category.
+- Backend case-insensitive search with category-aware matching (`men` excludes `women`) and title/description substring fallback.
 - Product detail navigation from every product tile.
 - Validated product enquiries with real SMTP email, local Mailpit inbox, and honest thank-you/error states.
 

@@ -15,7 +15,7 @@
 ## Five prompts/moments that shaped the solution
 
 1. **Challenge constraint extraction:** convert “no direct client Fake Store calls,” “not throwaway,” and “no paid accounts” into one React/Node design with backend provider ownership and a Dockerised real SMTP inbox (Mailpit), rather than a frontend-only demo or mocked enquiry.
-2. **Make unclear acceptance rules explicit:** define featured products as five results of rating/review-count/ID ranking; category pages as three ranked plus non-overlapping remainder; search as trimmed case-insensitive title/description/category substring matching. Recording these enabled progress without blocking on questions.
+2. **Make unclear acceptance rules explicit:** define featured products as five results of rating/review-count/ID ranking; category pages as three ranked plus non-overlapping remainder; initially define search as trimmed case-insensitive title/description/category substring matching. A later edge-case refinement makes whole category words filter strictly by category (`men` excludes `women`).
 3. **Build vertical trust boundaries:** direct the agent to validate provider responses and enquiry bodies, look products up server-side, escape HTML email values, keep payloads out of logs, and only show thank-you after SMTP hand-off.
 4. **Verify rather than trust generated output:** run strict TypeScript, HTTP/component tests, builds and dependency audit; use failures as review signals. Explicitly preserve correct implementation where a generated test expectation was wrong.
 5. **Reviewer-first finish:** add a one-command quick start, a manual Mailpit verification path, PR narrative, simplifications and next-day priorities, then smoke-test the actual containers rather than relying only on unit tests.

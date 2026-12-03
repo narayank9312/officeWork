@@ -2,6 +2,26 @@
 
 A responsive product catalogue MVP with a React + TypeScript frontend, a Node.js + TypeScript API, backend-owned product data, and real local email delivery through Mailpit.
 
+## Submission message
+
+**Subject:** Coding Assessment Submission – Narayana Jha
+
+Hi [Name],
+
+Thank you for the opportunity to complete the coding assessment.
+
+I have completed the assignment and uploaded the full solution to my public GitHub repository. You can review the source code, tests, documentation, and pull request using the links below:
+
+- **GitHub Repository (main):** https://github.com/narayank9312/officeWork/tree/main
+- **Pull Request:** https://github.com/narayank9312/officeWork/pull/1
+
+The repository includes the source code, tests, documentation, and a README with instructions for building, running, and testing the application. It also covers the architecture, assumptions, technical decisions, and AI usage.
+
+Please let me know if you need any additional information. I look forward to your feedback.
+
+Best regards,  
+**Narayana Jha**
+
 ## Run the whole solution (recommended)
 
 **Prerequisites:** Docker with Docker Compose and an internet connection for container images, product data, product images and optional Google Fonts. No account, API key or paid service is required.
@@ -24,7 +44,7 @@ The first run builds the images; subsequent runs are faster. Stop with `Ctrl+C`,
 
 1. Home shows the five highest-rated products, ordered by rating, then review count.
 2. Choose a category to see three highest-rated products followed by the remaining products.
-3. Type a term in the header and click **Search**. Results match title, description or category text only.
+3. Type a term in the header and click **Search**. Category words filter to matching categories (for example, `men` excludes `women`); other terms match title, description or category text.
 4. Click any product tile to see its details.
 5. Click **Enquire about this product**, complete the required name/email fields, and send.
 6. A **Thank you** confirmation appears only after SMTP accepts the message. Open Mailpit to see the actual email in `sales@fieldwork.test`.
@@ -78,7 +98,7 @@ Or use `npm run typecheck`, `npm test`, and `npm run build` separately.
 
 ## Architecture
 
-**Diagrams:** [Infrastructure (local + proposed AWS), HLD and LLD](./docs/architecture.md).
+**Diagrams:** [Business Requirements, Infrastructure (local + proposed AWS), HLD and LLD](./docs/architecture.md). For a demo script and likely interview questions, see the [project explanation guide](./docs/PROJECT_EXPLANATION.md).
 
 ```text
 Browser (React routes + typed API client)

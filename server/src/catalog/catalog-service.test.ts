@@ -1,9 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import { NotFoundError } from '../errors';
-import { FakeProductSource } from '../test/fixtures';
+import { FakeProductSource, testProducts } from '../test/fixtures';
 import { CatalogService } from './catalog-service';
 
 const catalog = new CatalogService(new FakeProductSource());
+const genderCatalog = new CatalogService(
+  new FakeProductSource([
+    {
+      ...testProducts[0]!,
+      id: 101,
+      title: 'Men’s Classic T-Shirt',
+      description: 'A practical style for men.',
+      category: "men's clothing",
+    },
+    {
+      ...testProducts[1]!,
+      id: 102,
+      title: 'Women’s Classic T-Shirt',
+      description: 'A practical style for women.',
+      category: "women's clothing",
+    },
+  ]),
+);
 
 describe('CatalogService', () => {
   it('selects exactly five featured products by rating, then review count', async () => {
@@ -38,6 +56,24 @@ describe('CatalogService', () => {
   it('searches category text and returns no unrelated products', async () => {
     const products = await catalog.searchProducts('electronics');
     expect(products.map((product) => product.id)).toEqual([3]);
+  });
+
+  it('matches men as a category without returning women’s products', async () => {
+    const products = await genderCatalog.searchProducts('men');
+
+    expect(products.map((product) => product.id)).toEqual([101]);
+  });
+
+  it('matches women as a category without returning men’s products', async () => {
+    const products = await genderCatalog.searchProducts('women');
+
+    expect(products.map((product) => product.id)).toEqual([102]);
+  });
+
+  it('returns both gender categories for their shared category word', async () => {
+    const products = await genderCatalog.searchProducts('clothing');
+
+    expect(products.map((product) => product.id)).toEqual([101, 102]);
   });
 
   it('returns no products for a term with no match', async () => {

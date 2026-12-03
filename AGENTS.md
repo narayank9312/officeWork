@@ -21,7 +21,7 @@ Fieldwork is a product catalogue MVP: React + TypeScript client, Express + TypeS
 - Validate untrusted upstream payloads and public request inputs with Zod.
 - Never show an enquiry thank-you state unless email hand-off succeeds.
 - Preserve deterministic ranking: rating descending, review count descending, then product ID ascending. Home returns five; category top-rated returns three, with the remainder additional.
-- Search is case-insensitive substring matching over title, description and category; blank searches are invalid.
+- Search is case-insensitive; a whole category word/phrase filters to matching categories (so `men` does not match `women`), otherwise substring matching applies to title, description and category. Blank searches are invalid.
 - Use semantic HTML, visible focus states and accessible form labels.
 - Do not commit `.env` files, credentials or email contents. Tests must not require real external services.
 - Add or update tests for behaviour changes and run `npm run check` before finishing.
