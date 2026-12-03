@@ -9,7 +9,7 @@
 ## Acceptance path
 1. `/` displays the five globally highest-rated Fake Store products and category links.
 2. `/category/:category` displays up to three highest-rated products, then all other products in that category.
-3. Search submits to `/search?q=...`; the API matches case-insensitively against title, description and category.
+3. Search submits to `/search?q=...`; category-word/phrase queries filter to matching categories, while other terms match case-insensitively against title, description and category.
 4. Product tiles link to `/products/:id` for product details.
 5. Product enquiry posts name, email, optional phone/message and product ID; the backend validates input and product existence, then sends email to the configured sales inbox. The UI shows a thank-you message only after the API confirms delivery.
 

@@ -1,6 +1,14 @@
 import { NotFoundError } from '../errors';
 import { byRatingThenPopularity, Product, ProductSource } from './product';
 
+function normalizeCategoryText(text: string): string {
+  return text
+    .toLocaleLowerCase()
+    .replace(/['’]s\b/gu, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+}
+
 export interface CategoryProducts {
   category: string;
   topRated: Product[];
@@ -43,6 +51,25 @@ export class CatalogService {
   async searchProducts(term: string): Promise<Product[]> {
     const query = term.trim().toLocaleLowerCase();
     const products = await this.source.listProducts();
+    const normalizedQuery = normalizeCategoryText(query);
+    const queryWords = normalizedQuery.split(/\s+/u);
+    const matchingCategories = new Set(
+      products
+        .map((product) => product.category)
+        .filter((category) => {
+          const normalizedCategory = normalizeCategoryText(category);
+          const categoryWords = normalizedCategory.split(/\s+/u);
+
+          return (
+            normalizedCategory === normalizedQuery ||
+            (queryWords.length === 1 && categoryWords.includes(normalizedQuery))
+          );
+        }),
+    );
+
+    if (matchingCategories.size > 0) {
+      return products.filter((product) => matchingCategories.has(product.category));
+    }
 
     return products.filter((product) =>
       [product.title, product.description, product.category].some((text) =>

@@ -1,12 +1,68 @@
 # Architecture diagrams
 
-This document covers three levels of the Fieldwork design:
+This document covers the business requirements and three technical levels of the Fieldwork design:
 
-1. **Infrastructure:** what runs locally now, and a proposed AWS deployment path.
-2. **HLD:** the major application components and their boundaries.
-3. **LLD:** internal classes/interfaces, caching, validation and critical request sequences.
+- **Business requirements:** the customer, sales and entrepreneur outcomes.
+- **Infrastructure:** what runs locally now, and a proposed AWS deployment path.
+- **HLD:** the major application components and their boundaries.
+- **LLD:** internal classes/interfaces, caching, validation and critical request sequences.
 
 The local diagrams describe the implemented system. **AWS infrastructure is proposed only; it has not been provisioned and is not required to run this project.** All diagrams use Mermaid and render directly in GitHub/GitLab Markdown viewers.
+
+---
+
+## Business requirements diagram
+
+```mermaid
+flowchart LR
+    Customer["Customer<br/>Find and enquire about products"]
+    Entrepreneur["Entrepreneur<br/>Validate the vision<br/>without a throwaway prototype"]
+    Sales["Sales team<br/>Receive actionable enquiries"]
+
+    subgraph CustomerJourney["Customer acceptance journey"]
+        Home["Browse home<br/>See exactly 5 featured products"]
+        Category["Choose a category<br/>See 3 top-rated products<br/>plus additional products"]
+        Search["Enter a term + click Search<br/>See only matching products"]
+        Details["Open a product tile<br/>See product details"]
+        Enquire["Click Enquire<br/>Enter name + email<br/>Optional phone + message"]
+        Confirmation["See Thank you<br/>Only after email hand-off"]
+    end
+
+    subgraph BusinessRules["Backend-owned business rules"]
+        Ranking["Rank by rating desc<br/>Review count breaks ties<br/>Product ID is final tie-breaker"]
+        Filtering["Trimmed case-insensitive search<br/>Category words filter matching categories<br/>Other terms match title + description + category<br/>Blank search is invalid"]
+        Validation["Validate product and contact details<br/>Never trust client title/price/recipient"]
+        Delivery["Verify real product<br/>Send email to configured sales inbox<br/>Report delivery failures honestly"]
+    end
+
+    subgraph Foundation["PoC foundation requirements"]
+        BackendOnly["All catalogue JSON<br/>flows through backend"]
+        Replaceable["Replaceable product source<br/>Email provider and visual design"]
+        AccessibleRun["Docker Compose local setup<br/>No paid accounts or committed secrets"]
+        Quality["Tests + validation + security basics<br/>Responsive accessible interface"]
+    end
+
+    Customer --> Home
+    Customer --> Category
+    Customer --> Search
+    Home --> Details
+    Category --> Details
+    Search --> Details
+    Details --> Enquire
+    Home --> Ranking
+    Category --> Ranking
+    Search --> Filtering
+    Enquire --> Validation --> Delivery
+    Delivery -->|"Accepted email"| Sales
+    Delivery -->|"Successful hand-off"| Confirmation
+
+    Entrepreneur --> Foundation
+    BackendOnly -. "implemented by" .-> BusinessRules
+    Replaceable -. "protects future vision" .-> BusinessRules
+    Quality -. "confidence to evolve" .-> CustomerJourney
+```
+
+**Business outcome:** a customer can discover a product and create a sales enquiry with minimal friction, while the entrepreneur receives a working foundation whose external providers and presentation can evolve independently.
 
 ---
 
@@ -80,7 +136,7 @@ flowchart TB
 
     FakeStore2["Current: Fake Store API<br/>Future: owned CMS/database<br/>behind ProductSource"]
     SES["Amazon SES<br/>Future EmailSender adapter<br/>or authenticated SES SMTP"]
-    Secrets["Secrets Manager<br/>SMTP/API credentials<br/>In DB-backed variant only"]
+    Secrets["Secrets Manager<br/>SES/SMTP or provider credentials<br/>Database credentials if introduced"]
     Logs["CloudWatch Logs<br/>Alarms + dashboards"]
     OptionalDB[("Optional future database<br/>PostgreSQL / DynamoDB<br/>Only if owned data is required")]
 
@@ -90,7 +146,7 @@ flowchart TB
     ALB -->|"/api/* traffic"| ECSApi
     ECSWeb -->|"Internal /api proxy<br/>or ALB service discovery"| ECSApi
     ECSApi --> NAT --> FakeStore2
-    ECSApi -->|"HTTPS/SDK or SMTP/TLS"| SES
+    NAT -->|"HTTPS/SDK or SMTP/TLS"| SES
     Secrets -. "Injected at task startup;<br/>never baked into images" .-> ECSApi
     ECSWeb -. "Access logs" .-> Logs
     ECSApi -. "Structured JSON logs<br/>without enquiry bodies" .-> Logs
